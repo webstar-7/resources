@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NYANSATEK Resources</title>
-<meta name="description" content="NYANSATEK tools in one place: Passport photos, full-body photos, video editing, graphic design, beat making and HR management, POS, School and Gold for training, plus 12 template business apps.">
+<meta name="description" content="NYANSATEK tools in one place: Passport photos, full-body photos, video editing, graphic design, beat making and HR management, POS, Restaurant, School and Gold for training, the Store and Food sites, the Team Console and Rider app, plus 12 template business apps.">
 <meta name="theme-color" content="#0b101b">
 <link rel="icon" href="assets/app/favicon-64.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -342,7 +342,7 @@ body.locked #inst { display: none; }
       <p class="lede">Every NYANSATEK tool in one place. Pick a tab to use a tool right here.</p>
       <a class="tpl-promo" href="#templates"><svg class="nt-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g fill="none" stroke="#D9A833" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C32 21 24 15 18 20C12 25 15 34 24 34C29 34 32 31 32 32C32 40 40 47 46 43"/><path d="M32 32C32 21 40 15 46 20C52 25 49 34 40 34C36.4 34 33.6 32.6 32.4 30.8M30.2 33.6C27 39 20 45 18 43"/></g></svg><div><b>TEMPLATE APPS</b><span>12 ready-made business systems: school, clinic, church, hotel, shop, transport and more.</span></div><span class="arr" aria-hidden="true">&rarr;</span></a>
       <div class="grid" id="cards"></div>
-      <p class="foot">Your work stays on your own device. Each tool keeps its own saved files. PeopleDesk is the exception: it signs you in and keeps your organization&rsquo;s records online so your team can share them. POS, School and Gold are here for training: they are the live systems, so practise with sample data and sign in with a training account, not a real shop, school or dealership account.</p>
+      <p class="foot">Your work stays on your own device. Each tool keeps its own saved files. PeopleDesk is the exception: it signs you in and keeps your organization&rsquo;s records online so your team can share them. POS, Restaurant, School and Gold are here for training: they are the live systems, so practise with sample data and sign in with a training account, not a real shop, restaurant, school or dealership account. Store and Food are the live customer sites: any order placed there is real.</p>
     </div>
   </section>
   <section id="templates" hidden aria-labelledby="tplT">
@@ -445,17 +445,29 @@ body.locked #inst { display: none; }
     // business systems, here so staff can practise on them
     {id: 'pos', name: 'POS', url: 'https://nyansatek.shop/', icon: 'https://nyansatek.shop/icon-192.png', training: true,
       blurb: 'Point of sale for shops: sell and print receipts, manage stock across stores, suppliers, and sales and profit reports.'},
+    {id: 'restaurant', name: 'Restaurant', url: 'https://nyansatek.rest/', icon: 'https://nyansatek.rest/icon-192.png', training: true,
+      blurb: 'Point of sale for restaurants and chop bars: take orders, tables, kitchen screen, menu, and sales and profit reports.'},
     {id: 'school', name: 'School', url: 'https://nyansatek.school/', icon: 'https://nyansatek.school/apple-touch-icon.png', training: true,
       blurb: 'School management: register students, attendance, fees, results, gate pickups and messages to parents.'},
     {id: 'gold', name: 'Gold', url: '../gold/', icon: '../gold/icon-192.png', training: true,
       blurb: 'Gold dealership: karat charts and daily rates, dispatches, cash received and expenses.'},
+    // the online marketplaces customers use, so staff can show people how to order
+    {id: 'store', name: 'Store', url: 'https://nyansatek.store/', icon: 'https://nyansatek.store/icon-192.png', tag: 'Live',
+      blurb: 'The online store: shop from local shops, pay by MoMo and a rider delivers. Use it to show customers how to order. Orders placed here are real.'},
+    {id: 'food', name: 'Food', url: 'https://nyansatek.food/', icon: 'https://nyansatek.food/icon-192.png', tag: 'Live',
+      blurb: 'Order food from restaurants near you, by app, phone call or voice note. Use it to show customers how to order. Orders placed here are real.'},
+    // for the people who run deliveries
+    {id: 'team-console', name: 'Team Console', url: 'https://nyansatek.store/ops/', icon: 'https://nyansatek.store/icon-192.png', tag: 'Team',
+      blurb: 'Run Store and Food orders: confirm MoMo payments, phone and voice-note orders, couriers, payouts, menus, restaurants and campaigns. Needs a team login.'},
+    {id: 'rider', name: 'Rider', url: 'https://nyansatek.store/rider/', icon: 'https://nyansatek.store/rider/icon-192.png', tag: 'Riders',
+      blurb: 'The app for delivery riders: sign up, pick up jobs and confirm deliveries. Share it with riders who want to deliver for NYANSATEK.'},
   ];
   const studioIcon = '<svg viewBox="0 0 48 48" class="ic" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#f2b233"/><text x="24" y="32" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="24" fill="#241a00">N</text></svg>';
   const iconHtml = (t, cls) => t.icon ? `<img src="${t.icon}" alt="" class="${cls}" width="48" height="48">` : studioIcon.replace('class="ic"', `class="${cls}"`);
 
   const tabs = document.getElementById('tabs'), main = document.querySelector('main'), home = document.getElementById('home');
   tabs.innerHTML = TOOLS.map(t => `<a role="tab" href="#${t.id}" id="tab-${t.id}" aria-selected="false" aria-controls="frame-${t.id}">${iconHtml(t, '')}${t.name}</a>`).join('');
-  document.getElementById('cards').innerHTML = TOOLS.map(t => `<article class="card">${iconHtml(t, 'ic')}<h2>${t.name}${t.training ? '<span class="tag">Training</span>' : ''}</h2><p>${t.blurb}</p>
+  document.getElementById('cards').innerHTML = TOOLS.map(t => `<article class="card">${iconHtml(t, 'ic')}<h2>${t.name}${t.tag || t.training ? `<span class="tag">${t.tag || 'Training'}</span>` : ''}</h2><p>${t.blurb}</p>
     <div class="acts"><a class="go" href="#${t.id}">Open</a></div></article>`).join('');
 
   const TOOLS_ALL = TOOLS.slice();
