@@ -1,7 +1,7 @@
 // NYANSATEK Resources: lets the portal install as an app.
 // Deliberately keeps nothing usable offline: the page always comes from the network so
 // sign-in and access checks run every time. Offline, people see a "connect to the internet" screen.
-const VERSION = 'ntr-v2';
+const VERSION = 'ntr-v3';
 const OFFLINE = 'offline.html';
 const SHELL = [OFFLINE, 'assets/app/icon-192.png', 'assets/app/favicon-64.png'];
 
