@@ -183,6 +183,8 @@ body.locked header, body.locked main { display: none; }
 .btnp:disabled { opacity: .6; cursor: progress; }
 .gerr { background: #3a1418; border: 1px solid #7a2a30; color: #ffb4b4; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
 .gerr[hidden] { display: none; }
+.gerr.ok { background: #12312d; border-color: #2c6b63; color: #9fe0d6; }
+.gcard[hidden] { display: none; }
 .gnote { color: var(--mute); font-size: 13px; margin: 14px 0 0; text-align: center; }
 
 /* signed-in person in the top bar */
@@ -319,7 +321,25 @@ body.locked #inst { display: none; }
     <label class="fld"><span>Email</span><input id="gemail" type="email" autocomplete="username" required></label>
     <label class="fld"><span>Password</span><div class="pw"><input id="gpw" type="password" autocomplete="current-password" required><button type="button" id="gpwt" aria-label="Show password">Show</button></div></label>
     <button class="btnp" id="gbtn" type="submit">Sign in</button>
-    <p class="gnote">Forgot your password, or need access? Ask your NYANSATEK administrator.</p>
+    <p class="gnote"><a href="#" id="gforgotLink" style="color:var(--gold);font-weight:700;">Forgot password?</a><br>Need access? Ask your NYANSATEK administrator.</p>
+  </form>
+  <!-- Forgot password: ask for a reset link by email -->
+  <form class="gcard" id="gforgot" hidden>
+    <h1>Reset your password</h1>
+    <p class="sub">Enter the email you sign in with, and we'll email you a link to set a new password.</p>
+    <div class="gerr" id="gfmsg" role="alert" hidden></div>
+    <label class="fld"><span>Email</span><input id="gfemail" type="email" autocomplete="username" required></label>
+    <button class="btnp" id="gfbtn" type="submit">Send reset link</button>
+    <p class="gnote"><a href="#" id="gfback" style="color:var(--gold);font-weight:700;">Back to sign in</a></p>
+  </form>
+  <!-- Set a new password: shown when they arrive from the reset email -->
+  <form class="gcard" id="greset" hidden>
+    <h1>Set a new password</h1>
+    <p class="sub">Choose a new password of at least 8 characters.</p>
+    <div class="gerr" id="grmsg" role="alert" hidden></div>
+    <label class="fld"><span>New password</span><div class="pw"><input id="grpw" type="password" minlength="8" autocomplete="new-password" required><button type="button" id="grpwt" aria-label="Show password">Show</button></div></label>
+    <label class="fld"><span>Confirm new password</span><div class="pw"><input id="grpw2" type="password" minlength="8" autocomplete="new-password" required><button type="button" id="grpw2t" aria-label="Show password">Show</button></div></label>
+    <button class="btnp" id="grbtn" type="submit">Save and sign in</button>
   </form>
 </div>
 <header>
@@ -597,7 +617,45 @@ body.locked #inst { display: none; }
     } catch (e) { /* offline: keep what is open, check again on the next tick */ }
   }
 
-  $('gpwt').addEventListener('click', () => { const i = $('gpw'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $('gpwt').textContent = on ? 'Hide' : 'Show'; });
+  const pwToggle = (btn, input) => $(btn).addEventListener('click', () => { const i = $(input), on = i.type === 'password'; i.type = on ? 'text' : 'password'; $(btn).textContent = on ? 'Hide' : 'Show'; $(btn).setAttribute('aria-label', (on ? 'Hide' : 'Show') + ' password'); });
+  pwToggle('gpwt', 'gpw'); pwToggle('grpwt', 'grpw'); pwToggle('grpw2t', 'grpw2');
+
+  /* ---- Forgot password ----
+     1. "Forgot password?" -> email -> Supabase sends a one-time link.
+     2. The link brings them back here with #...type=recovery, signed in for the reset only.
+     3. They set a new password, then the usual access check signs them in.
+     This page's address must be in Supabase > Authentication > URL Configuration > Redirect URLs. */
+  const showForm = id => ['gform', 'gforgot', 'greset'].forEach(f => { $(f).hidden = f !== id; });
+  const note = (id, text, ok) => { const el = $(id); el.textContent = text; el.className = 'gerr' + (ok ? ' ok' : ''); el.hidden = !text; };
+  $('gforgotLink').addEventListener('click', e => { e.preventDefault(); $('gfemail').value = $('gemail').value.trim(); note('gfmsg', ''); showForm('gforgot'); });
+  $('gfback').addEventListener('click', e => { e.preventDefault(); showForm('gform'); });
+  $('gforgot').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!sb) return note('gfmsg', "Can't reach the sign-in service. Check your internet connection and reload the page.");
+    const btn = $('gfbtn'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail($('gfemail').value.trim(), { redirectTo: location.origin + location.pathname });
+      if (error && /rate|too many|seconds/i.test(error.message || '')) note('gfmsg', 'Too many reset emails were asked for just now. Please wait a few minutes and try again.');
+      // Same answer whether or not the email has an account, so nobody can use this to check who does.
+      else note('gfmsg', 'If that email has a NYANSATEK account, a reset link is on its way. Check your inbox and spam folder. The link works once and expires in an hour.', true);
+    } catch (err) { note('gfmsg', "Can't reach the sign-in service. Check your internet connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = 'Send reset link'; }
+  });
+  $('greset').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('grpw').value;
+    if (pw !== $('grpw2').value) return note('grmsg', 'The two passwords do not match.');
+    const btn = $('grbtn'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) return note('grmsg', /different from the old/i.test(error.message || '') ? 'Please choose a password different from your old one.' : 'This reset link has expired or was already used. Go back and ask for a new one.');
+      $('grpw').value = ''; $('grpw2').value = '';
+      history.replaceState(null, '', location.pathname);
+      showForm('gform');
+      await check();
+    } catch (err) { note('grmsg', "Can't reach the sign-in service. Check your internet connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = 'Save and sign in'; }
+  });
   $('gform').addEventListener('submit', async e => {
     e.preventDefault(); showErr(''); glock.hidden = true;
     if (!sb) return showErr("Can't reach the sign-in service. Check your internet connection and reload the page.");
@@ -851,6 +909,10 @@ body.locked #inst { display: none; }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
   // start
+  // Read the address before Supabase tidies it: a reset email link ends in #...type=recovery,
+  // and an old or used one ends in #error=...
+  const arrivedForReset = /type=recovery/.test(location.hash);
+  const resetLinkFailed = /error_code=|[#&]error=/.test(location.hash);
   if (!window.supabase || !window.supabase.createClient) {
     lock(''); showErr("Can't reach the sign-in service. Check your internet connection and reload the page."); return;
   }
@@ -859,7 +921,15 @@ body.locked #inst { display: none; }
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && me) lock('You have been signed out.'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) check(); });
   window.addEventListener('focus', () => { if (me) check(); });
-  lock(''); check();
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { lock(''); showForm('greset'); } });
+  lock('');
+  if (arrivedForReset) { showForm('greset'); return; } // signed in for the reset only: don't open Resources yet
+  if (resetLinkFailed) {
+    history.replaceState(null, '', location.pathname);
+    showForm('gforgot'); note('gfmsg', 'That reset link has expired or was already used. Enter your email to get a new one.');
+    return;
+  }
+  check();
 })();
 </script>
 <script>
