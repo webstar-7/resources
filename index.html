@@ -504,7 +504,9 @@ body.locked #inst { display: none; }
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {root: tplPage, threshold: .12}) : null;
   grid.querySelectorAll('.tile').forEach(t => io ? io.observe(t) : t.classList.add('in'));
   // the template apps open in the same in-page frames as the tools
-  TEMPLATES.forEach(x => TOOLS_ALL.push({id: T_ID(x), name: x.product, url: '../' + x.id + '/', template: true}));
+  // apps that are now live (sold, with real logins) open their demo here: the sample business marketers show customers
+  const LIVE_APPS = ['accounts'];
+  TEMPLATES.forEach(x => TOOLS_ALL.push({id: T_ID(x), name: x.product, url: '../' + x.id + '/' + (LIVE_APPS.includes(x.id) ? '#demo' : ''), template: true}));
   const frames = {};
   function frameFor(t) {
     if (frames[t.id]) return frames[t.id];
