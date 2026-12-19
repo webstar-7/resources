@@ -100,8 +100,22 @@
 .tpl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sep-v { width: 1px; height: 26px; background: var(--line); flex: none; }
 
+/* DEMO LOGINS: one shared login per role in every app, for training */
+.dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin-top: 18px; }
+.dm-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 12px; }
+.dm-card h2 { font-size: 17px; margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dm-card h2 a { color: #D9A833; font-size: 12.5px; font-weight: 600; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+.dm-card .biz { font-size: 12.5px; opacity: .7; margin: 3px 0 10px; }
+.dm-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.dm-row b { min-width: 92px; font-weight: 600; }
+.dm-row code { flex: 1; font-size: 13px; overflow-wrap: anywhere; }
+.dm-row button { border: 1px solid var(--line); background: transparent; color: inherit; border-radius: 7px; padding: 3px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+.dm-pw { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(217,168,51,.13); font-size: 14px; }
+.dm-note { font-size: 12.5px; opacity: .75; margin: 6px 0 0; }
 #templates { position: absolute; inset: 0; overflow: auto; padding: 28px 16px 56px; }
 #templates[hidden] { display: none; }
+#demos { position: absolute; inset: 0; overflow: auto; padding: 28px 16px 56px; }
+#demos[hidden] { display: none; }
 .tpl-wrap { max-width: 1180px; margin: 0 auto; }
 .tpl-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: center; margin-bottom: 30px; }
 .tpl-hero video { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 16px; background: #000; border: 1px solid var(--line);
@@ -361,6 +375,7 @@ body.locked #inst { display: none; }
       <h1 id="hT">NYANSATEK Resources</h1>
       <p class="lede">Every NYANSATEK tool in one place. Pick a tab to use a tool right here.</p>
       <a class="tpl-promo" href="#templates"><svg class="nt-logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g fill="none" stroke="#D9A833" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C32 21 24 15 18 20C12 25 15 34 24 34C29 34 32 31 32 32C32 40 40 47 46 43"/><path d="M32 32C32 21 40 15 46 20C52 25 49 34 40 34C36.4 34 33.6 32.6 32.4 30.8M30.2 33.6C27 39 20 45 18 43"/></g></svg><div><b>TEMPLATE APPS</b><span>12 ready-made business systems: school, clinic, church, hotel, shop, transport and more.</span></div><span class="arr" aria-hidden="true">&rarr;</span></a>
+      <a class="tpl-promo" href="#demos" style="margin-top:10px"><div><b>DEMO LOGINS</b><span>A ready login for every role in every NYANSATEK app, with sample data, for training and showing customers.</span></div><span class="arr" aria-hidden="true">&rarr;</span></a>
       <div class="grid" id="cards"></div>
       <p class="foot">Your work stays on your own device. Each tool keeps its own saved files. PeopleDesk is the exception: it signs you in and keeps your organization&rsquo;s records online so your team can share them. POS, Restaurant, School and Gold are here for training: they are the live systems, so practise with sample data and sign in with a training account, not a real shop, restaurant, school or dealership account. Store and Food are the live customer sites: any order placed there is real.</p>
     </div>
@@ -380,6 +395,14 @@ body.locked #inst { display: none; }
       </div>
       <div class="tpl-grid" id="tplGrid"></div>
       <p class="tpl-note">These are sample editions: everything you enter stays in your own browser on this device. Each template can be set up with your own business name, logo and staff.</p>
+    </div>
+  </section>
+  <section id="demos" hidden aria-labelledby="dmT">
+    <div class="st-wrap">
+      <div class="st-head"><div><h1 id="dmT">Demo logins</h1><p>Each app has a demo business with sample data and one login for every role, so you see exactly what an admin, a cashier, a teacher or a parent sees. Every demo login uses the same password.</p></div></div>
+      <div class="dm-pw" id="dmPw"></div>
+      <div class="dm-grid" id="dmGrid"></div>
+      <p class="dm-note">Demo businesses are shared by the whole team: anything you enter, others will see. In the new business apps, the admin login has <b>Settings &rsaquo; Reset demo data</b> to put back the sample business before a training session. Please don't change demo passwords.</p>
     </div>
   </section>
   <section id="staff" hidden aria-labelledby="stT">
@@ -522,10 +545,42 @@ body.locked #inst { display: none; }
     box.appendChild(f); main.appendChild(box);
     return (frames[t.id] = box);
   }
+  // ---- demo logins (one per role per app); the password is the same for all of them ----
+  const DEMO_PASSWORD = '';   // set once the team password is chosen
+  const DEMOS = [
+    ['School', 'https://nyansatek.school', 'Demo International School', [['Admin', 'admin@school.demo'], ['Teacher', 'teacher@school.demo'], ['Parent', 'parent@school.demo'], ['Gate', 'gate@school.demo']]],
+    ['POS', 'https://nyansatek.shop', 'DEMO', [['Admin', 'admin@pos.demo'], ['Cashier', 'cashier@pos.demo']]],
+    ['Restaurant', 'https://nyansatek.rest', 'DEMO RESTAURANT', [['Admin', 'admin@restaurant.demo'], ['Cashier', 'cashier@restaurant.demo'], ['Kitchen', 'kitchen@restaurant.demo']]],
+    ['Gold', 'https://nyansatek.gold', 'Demo Gold Dealership', [['Owner', 'admin@gold.demo'], ['Staff', 'staff@gold.demo']]],
+    ['HRMS', 'https://nyansatek.space', 'DEMO (use the Email tab)', [['Admin', 'admin@hrms.demo'], ['HR officer', 'hr@hrms.demo'], ['Payroll', 'payroll@hrms.demo'], ['Employee', 'employee@hrms.demo'], ['Gate', 'gate@hrms.demo']]],
+    ['Accounts', 'https://webstar-7.github.io/accounts/', 'Nhyira Trading Ltd', [['Owner', 'admin@accounts.demo'], ['Accountant', 'accountant@accounts.demo']]],
+    ['Hotel & Lodge', 'https://webstar-7.github.io/hotel/', 'Sunrise Lodge', [['Manager', 'admin@hotel.demo'], ['Front desk', 'frontdesk@hotel.demo']]],
+    ['Pharmacy', 'https://webstar-7.github.io/pharmacy/', 'Healthway Pharmacy', [['Superintendent', 'admin@pharmacy.demo'], ['Dispenser', 'dispenser@pharmacy.demo']]],
+    ['Clinic', 'https://webstar-7.github.io/clinic/', 'Grace Family Clinic', [['Administrator', 'admin@clinic.demo'], ['Doctor', 'doctor@clinic.demo'], ['Front desk', 'frontdesk@clinic.demo']]],
+    ['Gym', 'https://webstar-7.github.io/gym/', 'PowerHouse Fitness', [['Manager', 'admin@gym.demo'], ['Front desk', 'frontdesk@gym.demo']]],
+    ['Church & Association', 'https://webstar-7.github.io/church/', 'Emmanuel Chapel', [['Administrator', 'admin@church.demo'], ['Financial sec.', 'finance@church.demo'], ['Secretary', 'secretary@church.demo']]],
+    ['Transport', 'https://webstar-7.github.io/transport/', 'SwiftLine Transport', [['Station manager', 'admin@transport.demo'], ['Ticket clerk', 'clerk@transport.demo']]],
+  ];
+  let demosDrawn = false;
+  function drawDemos() {
+    if (demosDrawn) return; demosDrawn = true;
+    const e = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    document.getElementById('dmPw').innerHTML = DEMO_PASSWORD
+      ? 'Password for every demo login: <code style="font-size:15px;font-weight:700">' + e(DEMO_PASSWORD) + '</code> <button type="button" data-copy="' + e(DEMO_PASSWORD) + '" style="margin-left:6px">Copy</button>'
+      : 'Password for every demo login: ask your team leader.';
+    document.getElementById('dmGrid').innerHTML = DEMOS.map(([app, url, biz, logins]) =>
+      '<div class="dm-card"><h2>' + e(app) + '<a href="' + e(url) + '" target="_blank" rel="noopener">Open &#8599;</a></h2><p class="biz">' + e(biz) + '</p>' +
+      logins.map(([role, email]) => '<div class="dm-row"><b>' + e(role) + '</b><code>' + e(email) + '</code><button type="button" data-copy="' + e(email) + '">Copy</button></div>').join('') + '</div>').join('');
+    document.getElementById('demos').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-copy]'); if (!b) return;
+      const done = () => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = t; }, 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => {}); else done();
+    });
+  }
   function show() {
     const id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-    const t = TOOLS_ALL.find(x => x.id === id), onTpl = id === 'templates', onStaff = id === 'staff' && window.NT_ADMIN === true, onAct = id === 'activity';
-    home.hidden = !!t || onTpl || onStaff || onAct; tplPage.hidden = !onTpl; document.getElementById('staff').hidden = !onStaff; document.getElementById('activity').hidden = !onAct;
+    const t = TOOLS_ALL.find(x => x.id === id), onTpl = id === 'templates', onStaff = id === 'staff' && window.NT_ADMIN === true, onAct = id === 'activity', onDemo = id === 'demos';
+    home.hidden = !!t || onTpl || onStaff || onAct || onDemo; tplPage.hidden = !onTpl; document.getElementById('demos').hidden = !onDemo; if (onDemo) drawDemos(); document.getElementById('staff').hidden = !onStaff; document.getElementById('activity').hidden = !onAct;
     const ab = document.getElementById('actBtn'); if (onAct) ab.setAttribute('aria-current', 'page'); else ab.removeAttribute('aria-current');
     if (onStaff && window.NT_STAFF) window.NT_STAFF.load();
     if (onAct && window.NT_ACT) window.NT_ACT.load();
@@ -539,7 +594,7 @@ body.locked #inst { display: none; }
       frameFor(t).classList.add('on');
       document.title = t.name + ' · NYANSATEK Resources';
       if (!t.template) document.getElementById('tab-' + t.id).scrollIntoView({block: 'nearest', inline: 'nearest'});
-    } else { document.title = onAct ? 'Activity log · NYANSATEK Resources' : onStaff ? 'Staff access · NYANSATEK Resources' : onTpl ? 'Template Apps · NYANSATEK Resources' : 'NYANSATEK Resources'; }
+    } else { document.title = onDemo ? 'Demo logins · NYANSATEK Resources' : onAct ? 'Activity log · NYANSATEK Resources' : onStaff ? 'Staff access · NYANSATEK Resources' : onTpl ? 'Template Apps · NYANSATEK Resources' : 'NYANSATEK Resources'; }
   }
   // arrow keys move between tabs
   tabs.addEventListener('keydown', e => {
