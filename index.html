@@ -505,7 +505,7 @@ body.locked #inst { display: none; }
   grid.querySelectorAll('.tile').forEach(t => io ? io.observe(t) : t.classList.add('in'));
   // the template apps open in the same in-page frames as the tools
   // apps that are now live (sold, with real logins) open their demo here: the sample business marketers show customers
-  const LIVE_APPS = ['accounts'];
+  const LIVE_APPS = ['accounts', 'hotel'];
   TEMPLATES.forEach(x => TOOLS_ALL.push({id: T_ID(x), name: x.product, url: '../' + x.id + '/' + (LIVE_APPS.includes(x.id) ? '#demo' : ''), template: true}));
   const frames = {};
   function frameFor(t) {
