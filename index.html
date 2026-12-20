@@ -255,6 +255,17 @@ body.locked header, body.locked main { display: none; }
 }
 @media (max-width: 640px) { .me .mn { display: none; } .me > button { padding: 4px; } }
 
+/* Sender names (SMS) for the business apps */
+#senders { position: absolute; inset: 0; overflow: auto; padding: 28px 16px 56px; }
+#senders[hidden] { display: none; }
+.sn-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr) 90px 80px auto; gap: 10px; align-items: end; padding: 14px 16px; border-top: 1px solid var(--line); }
+.sn-row:first-child { border-top: 0; }
+.sn-row .nm b { display: block; } .sn-row .nm small { color: var(--mute); }
+.sn-row .fld input { min-height: 38px; }
+.sn-row.pend { background: rgba(217,168,51,.07); }
+.sn-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+@media (max-width: 860px) { .sn-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sn-row .nm { grid-column: 1 / -1; } }
+
 /* Activity log */
 .act-btn { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 10px; text-decoration: none;
   color: var(--text); font-weight: 700; font-size: 13px; border: 1px solid var(--line); background: var(--panel2); }
@@ -366,7 +377,7 @@ body.locked #inst { display: none; }
   </a>
   <a class="act-btn" id="actBtn" href="#activity" title="Log your visits and activities"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s-5.5-5.2-5.5-9.3a5.5 5.5 0 0111 0C15.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.6" r="2"/></svg><span>Activity</span></a>
   <div class="me" id="me"><button type="button" id="meBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="meAv">?</span><span class="mn" id="meName"></span></button>
-    <div class="menu" id="meMenu" hidden><div class="who" id="meWho"></div><a href="#activity">Activity log</a><button type="button" id="meInstall" hidden>Install app on this device</button><a href="#staff" id="meStaff" hidden>Manage staff</a><a href="#">All tools</a><button type="button" id="meOut">Sign out</button></div></div>
+    <div class="menu" id="meMenu" hidden><div class="who" id="meWho"></div><a href="#activity">Activity log</a><button type="button" id="meInstall" hidden>Install app on this device</button><a href="#staff" id="meStaff" hidden>Manage staff</a><a href="#senders" id="meSend" hidden>Sender names (SMS)</a><a href="#">All tools</a><button type="button" id="meOut">Sign out</button></div></div>
 </header>
 
 <main>
@@ -404,6 +415,14 @@ body.locked #inst { display: none; }
       </form>
       <div class="st-list" id="stList"><div class="st-row"><span class="muted">Loading&hellip;</span></div></div>
       <datalist id="teamList"></datalist>
+    </div>
+  </section>
+  <section id="senders" hidden aria-labelledby="snT">
+    <div class="st-wrap">
+      <div class="st-head"><div><h1 id="snT">Sender names (SMS)</h1><p>Businesses on Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Gym, Church and Transport. When an owner requests a sender name, register it on the NYANSATEK Hubtel account with their signed letter, then type it under <b>Approved</b> and save. Until then their texts go out as NYANSATEK. Each plan includes its monthly allowance; texts over it are billed at the rate shown.</p></div></div>
+      <div class="st-msg" id="snMsg" role="status" hidden></div>
+      <div class="sn-filter"><button type="button" class="sbtn" data-f="pend">Waiting for approval</button><button type="button" class="sbtn" data-f="all">All businesses</button><button type="button" class="sbtn" data-f="demo">Include demo businesses</button></div>
+      <div class="st-list" id="snList"><div class="st-row"><span class="muted">Loading&hellip;</span></div></div>
     </div>
   </section>
   <section id="activity" hidden aria-labelledby="acT">
@@ -562,8 +581,8 @@ body.locked #inst { display: none; }
   }
   function show() {
     const id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-    const t = TOOLS_ALL.find(x => x.id === id), onStaff = id === 'staff' && window.NT_ADMIN === true, onAct = id === 'activity', onDemo = id === 'demos';
-    home.hidden = !!t || onStaff || onAct || onDemo; document.getElementById('demos').hidden = !onDemo; if (onDemo) drawDemos(); document.getElementById('staff').hidden = !onStaff; document.getElementById('activity').hidden = !onAct;
+    const t = TOOLS_ALL.find(x => x.id === id), onStaff = id === 'staff' && window.NT_ADMIN === true, onSend = id === 'senders' && window.NT_ADMIN === true, onAct = id === 'activity', onDemo = id === 'demos';
+    home.hidden = !!t || onStaff || onSend || onAct || onDemo; document.getElementById('senders').hidden = !onSend; if (onSend && window.NT_SEND) window.NT_SEND.load(); document.getElementById('demos').hidden = !onDemo; if (onDemo) drawDemos(); document.getElementById('staff').hidden = !onStaff; document.getElementById('activity').hidden = !onAct;
     const ab = document.getElementById('actBtn'); if (onAct) ab.setAttribute('aria-current', 'page'); else ab.removeAttribute('aria-current');
     if (onStaff && window.NT_STAFF) window.NT_STAFF.load();
     if (onAct && window.NT_ACT) window.NT_ACT.load();
@@ -574,7 +593,7 @@ body.locked #inst { display: none; }
       frameFor(t).classList.add('on');
       document.title = t.name + ' · NYANSATEK Resources';
       document.getElementById('tab-' + t.id).scrollIntoView({block: 'nearest', inline: 'nearest'});
-    } else { document.title = onDemo ? 'Demo logins · NYANSATEK Resources' : onAct ? 'Activity log · NYANSATEK Resources' : onStaff ? 'Staff access · NYANSATEK Resources' : 'NYANSATEK Resources'; }
+    } else { document.title = onDemo ? 'Demo logins · NYANSATEK Resources' : onAct ? 'Activity log · NYANSATEK Resources' : onStaff ? 'Staff access · NYANSATEK Resources' : onSend ? 'Sender names · NYANSATEK Resources' : 'NYANSATEK Resources'; }
   }
   // arrow keys move between tabs
   tabs.addEventListener('keydown', e => {
@@ -637,7 +656,7 @@ body.locked #inst { display: none; }
     $('meAv').textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
     $('meName').textContent = name.split(/\s+/)[0];
     $('meWho').innerHTML = `<b>${esc(name)}</b><small>${esc(row.email)} · ${esc(row.role[0].toUpperCase() + row.role.slice(1))}</small>`;
-    $('meStaff').hidden = !window.NT_ADMIN;
+    $('meStaff').hidden = !window.NT_ADMIN; $('meSend').hidden = !window.NT_ADMIN;
     if (!started) { started = true; window.NT_APP.start(); } else window.NT_APP.show();
     clearInterval(timer); timer = setInterval(check, RECHECK_MS);
     refreshInstallUI();
@@ -753,6 +772,43 @@ body.locked #inst { display: none; }
   }
   let STAFF_ROWS = [];
   window.NT_STAFF = { load: () => { if (window.NT_ADMIN) loadStaff(); } };
+
+  // ---- Sender names (SMS) for the business apps: approve requested names, set allowance and rate ----
+  const APPN = { accounts: 'Accounts', hotel: 'Hotel & Lodge', pharmacy: 'Pharmacy', clinic: 'Clinic', gym: 'Gym', church: 'Church & Association', transport: 'Transport' };
+  let SN_ROWS = [], snFilter = 'pend', snDemo = false;
+  const snMsg = (t, err) => { const m = $('snMsg'); m.textContent = t; m.className = 'st-msg' + (err ? ' err' : ''); m.hidden = !t; };
+  async function loadSenders() {
+    const { data, error } = await sb.rpc('nt_biz_sms_list');
+    if (error) { $('snList').innerHTML = `<div class="st-row"><span>${esc(error.message)}</span></div>`; return; }
+    SN_ROWS = data || []; drawSenders();
+  }
+  function drawSenders() {
+    const pend = r => r.requested && r.requested !== r.sender;
+    if (snFilter === 'pend' && !SN_ROWS.some(pend)) snFilter = 'all';
+    document.querySelectorAll('#senders [data-f]').forEach(b => b.classList.toggle('good', b.dataset.f === snFilter || (b.dataset.f === 'demo' && snDemo)));
+    const rows = SN_ROWS.filter(r => (snDemo || !r.is_demo) && (snFilter !== 'pend' || pend(r)));
+    $('snList').innerHTML = rows.map(r => `<form class="sn-row${pend(r) ? ' pend' : ''}" data-id="${r.id}">
+        <div class="nm"><b>${esc(r.name)}</b><small>${esc(APPN[r.app] || r.app)}${r.is_demo ? ' · demo' : ''} · ${r.used.toLocaleString()} of ${r.allowance.toLocaleString()} texts this month</small>
+          <div style="margin-top:4px">${pend(r) ? `<span class="chip gd">Requested: ${esc(r.requested)}</span> <small class="gnote">${fmt(r.requested_at)}</small>` : r.sender ? '<span class="chip ok">Own name in use</span>' : '<span class="chip">Sends as NYANSATEK</span>'}</div></div>
+        <label class="fld"><span>Approved sender name</span><input name="sender" maxlength="11" value="${esc(r.sender || '')}" placeholder="${esc(pend(r) ? r.requested : 'none')}" autocomplete="off"></label>
+        <div class="gnote" style="text-align:left;margin:0 0 10px">${pend(r) ? 'Type it here only once Hubtel has approved it.' : '&nbsp;'}</div>
+        <label class="fld"><span>Texts / month</span><input name="allowance" type="number" min="0" value="${r.allowance}"></label>
+        <label class="fld"><span>GH₵ per extra</span><input name="rate" type="number" min="0" step="0.01" value="${r.rate}"></label>
+        <div class="st-acts" style="margin-bottom:4px"><button class="sbtn good" type="submit">Save</button></div>
+      </form>`).join('') || `<div class="st-row"><span>${snFilter === 'pend' ? 'No sender names waiting.' : 'No businesses yet.'}</span></div>`;
+  }
+  $('senders').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'demo') snDemo = !snDemo; else snFilter = b.dataset.f; drawSenders(); });
+  $('snList').addEventListener('input', e => { if (e.target.name === 'sender') e.target.value = e.target.value.replace(/[^A-Za-z0-9 ]/g, '').toUpperCase(); });
+  $('snList').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)), r = SN_ROWS.find(x => x.id === f.dataset.id);
+    const sender = (d.sender || '').trim();
+    if (sender && !/^[A-Z0-9 ]{3,11}$/.test(sender)) { snMsg('Sender names are 3 to 11 letters or numbers.', true); return; }
+    if (sender && sender !== (r.sender || '') && !confirm(`Only save "${sender}" once it is APPROVED on the NYANSATEK Hubtel account. Unregistered names are blocked by the networks (texts then fall back to NYANSATEK). Save it now?`)) return;
+    const { error } = await sb.rpc('nt_biz_sms_set', { p_org: r.id, p_sender: sender || null, p_allowance: parseInt(d.allowance, 10) || 0, p_rate: parseFloat(d.rate) || 0 });
+    if (error) { snMsg(error.message, true); return; }
+    snMsg(`Saved for ${r.name}.`); loadSenders();
+  });
+  window.NT_SEND = { load: () => { if (window.NT_ADMIN) loadSenders(); } };
   $('stList').addEventListener('click', async e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const id = b.dataset.id, a = b.dataset.a;
