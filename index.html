@@ -503,6 +503,8 @@ body.locked #inst { display: none; }
       blurb: 'Dispensing, stock by batch and expiry, first-expiry-first-out, expiry alerts and write-offs.'},
     {id: 'clinic', name: 'Clinic', url: '../clinic/', icon: '../clinic/icon-192.png', training: true,
       blurb: 'Patient queue, appointments, records with vitals, printed prescriptions, fees and balances.'},
+    {id: 'diagnostics', name: 'Diagnostics', url: '../diagnostics/', icon: '../diagnostics/icon-192.png', training: true,
+      blurb: 'Labs and diagnostic centres: requests and billing, barcode sample labels, results with normal ranges, approval, reports and referral commission.'},
     {id: 'gym', name: 'Gym', url: '../gym/', icon: '../gym/icon-192.png', training: true,
       blurb: 'Member check-in, plans, renewals, walk-in day passes and payments.'},
     {id: 'church', name: 'Church & Association', url: '../church/', icon: '../church/icon-192.png', training: true,
@@ -559,6 +561,7 @@ body.locked #inst { display: none; }
     ['Hotel & Lodge', 'https://webstar-7.github.io/hotel/', 'Sunrise Lodge', [['Manager', 'admin@hotel.demo'], ['Front desk', 'frontdesk@hotel.demo']]],
     ['Pharmacy', 'https://webstar-7.github.io/pharmacy/', 'Healthway Pharmacy', [['Superintendent', 'admin@pharmacy.demo'], ['Dispenser', 'dispenser@pharmacy.demo']]],
     ['Clinic', 'https://webstar-7.github.io/clinic/', 'Grace Family Clinic', [['Administrator', 'admin@clinic.demo'], ['Doctor', 'doctor@clinic.demo'], ['Front desk', 'frontdesk@clinic.demo']]],
+    ['Diagnostics', 'https://webstar-7.github.io/diagnostics/', 'Clearview Diagnostic Centre', [['Administrator', 'admin@diagnostics.demo'], ['Front desk', 'frontdesk@diagnostics.demo'], ['Scientist', 'scientist@diagnostics.demo'], ['Approver', 'approver@diagnostics.demo']]],
     ['Gym', 'https://webstar-7.github.io/gym/', 'PowerHouse Fitness', [['Manager', 'admin@gym.demo'], ['Front desk', 'frontdesk@gym.demo']]],
     ['Church & Association', 'https://webstar-7.github.io/church/', 'Emmanuel Chapel', [['Administrator', 'admin@church.demo'], ['Financial sec.', 'finance@church.demo'], ['Secretary', 'secretary@church.demo']]],
     ['Transport', 'https://webstar-7.github.io/transport/', 'SwiftLine Transport', [['Station manager', 'admin@transport.demo'], ['Ticket clerk', 'clerk@transport.demo']]],
@@ -774,7 +777,7 @@ body.locked #inst { display: none; }
   window.NT_STAFF = { load: () => { if (window.NT_ADMIN) loadStaff(); } };
 
   // ---- Sender names (SMS) for the business apps: approve requested names, set allowance and rate ----
-  const APPN = { accounts: 'Accounts', hotel: 'Hotel & Lodge', pharmacy: 'Pharmacy', clinic: 'Clinic', gym: 'Gym', church: 'Church & Association', transport: 'Transport' };
+  const APPN = { accounts: 'Accounts', hotel: 'Hotel & Lodge', pharmacy: 'Pharmacy', clinic: 'Clinic', diagnostics: 'Diagnostics', gym: 'Gym', church: 'Church & Association', transport: 'Transport' };
   let SN_ROWS = [], snFilter = 'pend', snDemo = false;
   const snMsg = (t, err) => { const m = $('snMsg'); m.textContent = t; m.className = 'st-msg' + (err ? ' err' : ''); m.hidden = !t; };
   async function loadSenders() {
