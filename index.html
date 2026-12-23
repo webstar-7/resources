@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NYANSATEK Resources</title>
-<meta name="description" content="NYANSATEK tools in one place: Passport photos, full-body photos, video editing, graphic design, beat making and HR management, POS, Restaurant, School and Gold for training, the Store and Food sites, the Team Console and Rider app, plus 12 template business apps.">
+<meta name="description" content="NYANSATEK tools in one place: Passport photos, full-body photos, video editing, graphic design, beat making, the thirteen NYANSATEK business systems for training (POS, Restaurant, School, HRMS, Gold, Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Diagnostics, Gym, Church &amp; Association and Transport), the Store and Food sites, the Team Console and Rider app.">
 <meta name="theme-color" content="#0b101b">
 <link rel="icon" href="assets/app/favicon-64.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -387,7 +387,7 @@ body.locked #inst { display: none; }
       <p class="lede">Every NYANSATEK tool in one place. Pick a tab to use a tool right here.</p>
       <a class="tpl-promo" href="#demos" style="margin-top:10px"><div><b>DEMO LOGINS</b><span>A ready login for every role in every NYANSATEK app, with sample data, for training and showing customers.</span></div><span class="arr" aria-hidden="true">&rarr;</span></a>
       <div class="grid" id="cards"></div>
-      <p class="foot">Your work stays on your own device. Each tool keeps its own saved files. PeopleDesk is the exception: it signs you in and keeps your organization&rsquo;s records online so your team can share them. The apps marked Training (POS, Restaurant, School, Gold, Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Gym, Church &amp; Association and Transport) are the live systems: practise with the <a href="#demos">demo logins</a>, never a customer&rsquo;s account. Store and Food are the live customer sites: any order placed there is real.</p>
+      <p class="foot">Passport, Fullbody, Video Editor, Graphic Studio and Beat keep your work on your own device, each with its own saved files. The apps marked Training (POS, Restaurant, School, HRMS, Gold, Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Diagnostics, Gym, Church &amp; Association and Transport) are the live systems: practise with the <a href="#demos">demo logins</a>, never a customer&rsquo;s account. Store and Food are the live customer sites: any order placed there is real.</p>
     </div>
   </section>
   <section id="demos" hidden aria-labelledby="dmT">
@@ -411,7 +411,7 @@ body.locked #inst { display: none; }
           <label class="fld"><span>Role</span><select name="role"><option value="staff">Staff</option><option value="admin" id="stAdminOpt">Admin (can manage staff)</option></select></label>
         </div>
         <button class="btnp" type="submit" style="max-width:220px;margin-top:4px">Add staff member</button>
-        <p class="gnote" style="text-align:left;margin-top:10px">If the person already has a NYANSATEK login (for PeopleDesk or School), they keep their existing password and the starting password is ignored.</p>
+        <p class="gnote" style="text-align:left;margin-top:10px">If the person already has a NYANSATEK login (for HRMS or School), they keep their existing password and the starting password is ignored.</p>
       </form>
       <div class="st-list" id="stList"><div class="st-row"><span class="muted">Loading&hellip;</span></div></div>
       <datalist id="teamList"></datalist>
@@ -484,8 +484,6 @@ body.locked #inst { display: none; }
       blurb: 'Design mugs, T-shirts, flyers and certificates. Open PDFs and scans to edit their text.'},
     {id: 'beat', name: 'Beat', url: '../beat/', icon: '../beat/icon-192.png',
       blurb: 'Make beats and export WAV, stems or MIDI for recording. Create any frequency for meditation, healing and focus, and learn how sound works.'},
-    {id: 'peopledesk', name: 'PeopleDesk', url: '../hrsm/', icon: '../hrsm/icon-192.png',
-      blurb: 'Run HR for your organization: staff records, attendance, leave, payroll, training, gate scanning and team calls. Free to use.'},
     // business systems, here so staff can practise on them
     {id: 'pos', name: 'POS', url: 'https://nyansatek.shop/', icon: 'https://nyansatek.shop/icon-192.png', training: true,
       blurb: 'Point of sale for shops: sell and print receipts, manage stock across stores, suppliers, and sales and profit reports.'},
@@ -493,6 +491,8 @@ body.locked #inst { display: none; }
       blurb: 'Point of sale for restaurants and chop bars: take orders, tables, kitchen screen, menu, and sales and profit reports.'},
     {id: 'school', name: 'School', url: 'https://nyansatek.school/', icon: 'https://nyansatek.school/apple-touch-icon.png', training: true,
       blurb: 'School management: register students, attendance, fees, results, gate pickups and messages to parents.'},
+    {id: 'hrms', name: 'HRMS', url: 'https://nyansatek.space/', icon: 'https://nyansatek.space/icon-192.png', training: true,
+      blurb: 'Staff records, attendance and gate scanning, leave, payroll and payslips, advances and loans, appraisals, recruitment and team calls.'},
     {id: 'gold', name: 'Gold', url: '../gold/', icon: '../gold/icon-192.png', training: true,
       blurb: 'Gold dealership: karat charts and daily rates, dispatches, cash received and expenses.'},
     {id: 'accounts', name: 'Accounts', url: '../accounts/', icon: '../accounts/icon-192.png', training: true,
@@ -583,7 +583,8 @@ body.locked #inst { display: none; }
     });
   }
   function show() {
-    const id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    let id = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (id === 'peopledesk') { history.replaceState(null, '', '#hrms'); id = 'hrms'; } // old name
     const t = TOOLS_ALL.find(x => x.id === id), onStaff = id === 'staff' && window.NT_ADMIN === true, onSend = id === 'senders' && window.NT_ADMIN === true, onAct = id === 'activity', onDemo = id === 'demos';
     home.hidden = !!t || onStaff || onSend || onAct || onDemo; document.getElementById('senders').hidden = !onSend; if (onSend && window.NT_SEND) window.NT_SEND.load(); document.getElementById('demos').hidden = !onDemo; if (onDemo) drawDemos(); document.getElementById('staff').hidden = !onStaff; document.getElementById('activity').hidden = !onAct;
     const ab = document.getElementById('actBtn'); if (onAct) ab.setAttribute('aria-current', 'page'); else ab.removeAttribute('aria-current');
@@ -822,7 +823,7 @@ body.locked #inst { display: none; }
       if (a === 'role') { await call({ action: 'set_role', user_id: id, role: b.dataset.role === 'admin' ? 'staff' : 'admin' }); msg('Role changed.'); }
       if (a === 'rm') { if (!confirm(`Remove ${b.dataset.name} from the staff list? Their login stays for any other NYANSATEK app they use.`)) return; await call({ action: 'remove', user_id: id }); msg('Removed from the staff list.'); }
       if (a === 'pw') {
-        const p = prompt(`New password for ${b.dataset.name} (at least 8 characters).\nThis also changes their password for PeopleDesk or School if they use the same login.`);
+        const p = prompt(`New password for ${b.dataset.name} (at least 8 characters).\nThis also changes their password for HRMS or School if they use the same login.`);
         if (p === null) return;
         await call({ action: 'reset_password', user_id: id, password: p }); msg('Password changed. Give the new password to the person directly.');
       }
@@ -1012,7 +1013,7 @@ body.locked #inst { display: none; }
   if (!window.supabase || !window.supabase.createClient) {
     lock(''); showErr("Can't reach the sign-in service. Check your internet connection and reload the page."); return;
   }
-  // its own storage key, so signing in or out here doesn't sign you in or out of PeopleDesk on the same site
+  // its own storage key, so signing in or out here doesn't sign you in or out of HRMS on the same site
   sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'nt-resources-auth' } });
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && me) lock('You have been signed out.'); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) check(); });
