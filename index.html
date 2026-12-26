@@ -388,7 +388,7 @@ body.locked #inst { display: none; }
       <p class="lede">Every NYANSATEK tool in one place. Pick a tab to use a tool right here.</p>
       <a class="tpl-promo" href="#demos" style="margin-top:10px"><div><b>DEMO LOGINS</b><span>A ready login for every role in every NYANSATEK app, with sample data, for training and showing customers.</span></div><span class="arr" aria-hidden="true">&rarr;</span></a>
       <div class="grid" id="cards"></div>
-      <p class="foot">Passport, Fullbody, Video Editor, Graphic Studio and Beat keep your work on your own device, each with its own saved files. The apps marked Training (POS, Restaurant, School, HRMS, Gold, Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Diagnostics, Gym, Church &amp; Association and Transport) are the live systems: practise with the <a href="#demos">demo logins</a>, never a customer&rsquo;s account. Store and Food are the live customer sites: any order placed there is real.</p>
+      <p class="foot">Passport, Fullbody, Video Editor, Graphic Studio and Beat are for NYANSATEK marketers and staff (sign in with your Team Portal email, or the demo login below) and keep your work on your own device, each with its own saved files. The apps marked Training (POS, Restaurant, School, HRMS, Gold, Accounts, Hotel &amp; Lodge, Pharmacy, Clinic, Diagnostics, Gym, Church &amp; Association and Transport) are the live systems: practise with the <a href="#demos">demo logins</a>, never a customer&rsquo;s account. Store and Food are the live customer sites: any order placed there is real.</p>
     </div>
   </section>
   <section id="demos" hidden aria-labelledby="dmT">
@@ -553,6 +553,11 @@ body.locked #inst { display: none; }
   // ---- demo logins (one per role per app); the password is the same for all of them ----
   const DEMO_PASSWORD = 'Nyansatek';   // the one password for every demo login (set in each project with nt_demo.set_password)
   const DEMOS = [
+    ['Passport', 'https://passport.nyansatek.systems/', 'Passport Photo Studio', [['Staff', 'staff@passport.demo']]],
+    ['Fullbody', 'https://fullbody.nyansatek.systems/', 'Full-Body Photo Studio', [['Staff', 'staff@fullbody.demo']]],
+    ['Video Editor', 'https://veditor.nyansatek.systems/', 'NYANSATEK Video Studio', [['Staff', 'staff@veditor.demo']]],
+    ['Graphic Studio', 'https://studio.nyansatek.systems/', 'NYANSATEK Studio', [['Staff', 'staff@studio.demo']]],
+    ['Beat', 'https://beat.nyansatek.systems/', 'Beat maker and Frequency Lab', [['Staff', 'staff@beat.demo']]],
     ['School', 'https://nyansatek.school', 'Demo International School', [['Admin', 'admin@school.demo'], ['Teacher', 'teacher@school.demo'], ['Parent', 'parent@school.demo'], ['Gate', 'gate@school.demo']]],
     ['POS', 'https://nyansatek.shop', 'DEMO', [['Admin', 'admin@pos.demo'], ['Cashier', 'cashier@pos.demo']]],
     ['Restaurant', 'https://nyansatek.rest', 'DEMO RESTAURANT', [['Admin', 'admin@restaurant.demo'], ['Cashier', 'cashier@restaurant.demo'], ['Kitchen', 'kitchen@restaurant.demo']]],
@@ -1021,6 +1026,16 @@ body.locked #inst { display: none; }
   // its own storage key, so signing in or out here doesn't sign you in or out of HRMS on the same site
   sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'nt-resources-auth' } });
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && me) lock('You have been signed out.'); });
+  // The tools (Passport, Fullbody, Video Editor, Graphic Studio, Beat) ask for the current access pass
+  // when they open in a tab here, so staff aren't asked to sign in again (their nt-gate.js checks it).
+  // Only the access pass, never the refresh token, and only to those five addresses.
+  window.addEventListener('message', async e => {
+    if (!/^https:\/\/(passport|fullbody|veditor|studio|beat)\.nyansatek\.systems$/.test(e.origin) || !e.data || e.data.type !== 'nt-session-request' || !me) return;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      e.source.postMessage({ type: 'nt-session', access_token: session ? session.access_token : null }, e.origin);
+    } catch (err) { /* the tool falls back to its own sign-in */ }
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && me) check(); });
   window.addEventListener('focus', () => { if (me) check(); });
   sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { lock(''); showForm('greset'); } });
