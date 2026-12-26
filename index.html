@@ -347,6 +347,7 @@ body.locked #inst { display: none; }
     <label class="fld"><span>Password</span><div class="pw"><input id="gpw" type="password" autocomplete="current-password" required><button type="button" id="gpwt" aria-label="Show password">Show</button></div></label>
     <button class="btnp" id="gbtn" type="submit">Sign in</button>
     <p class="gnote"><a href="#" id="gforgotLink" style="color:var(--gold);font-weight:700;">Forgot password?</a><br>Need access? Ask your NYANSATEK administrator.</p>
+    <div class="gnote" data-nt-lang style="margin-top:10px"></div>
   </form>
   <!-- Forgot password: ask for a reset link by email -->
   <form class="gcard" id="gforgot" hidden>
@@ -377,7 +378,7 @@ body.locked #inst { display: none; }
   </a>
   <a class="act-btn" id="actBtn" href="#activity" title="Log your visits and activities"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18s-5.5-5.2-5.5-9.3a5.5 5.5 0 0111 0C15.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.6" r="2"/></svg><span>Activity</span></a>
   <div class="me" id="me"><button type="button" id="meBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="meAv">?</span><span class="mn" id="meName"></span></button>
-    <div class="menu" id="meMenu" hidden><div class="who" id="meWho"></div><a href="#activity">Activity log</a><button type="button" id="meInstall" hidden>Install app on this device</button><a href="#staff" id="meStaff" hidden>Manage staff</a><a href="#senders" id="meSend" hidden>Sender names (SMS)</a><a href="#">All tools</a><button type="button" id="meOut">Sign out</button></div></div>
+    <div class="menu" id="meMenu" hidden><div class="who" id="meWho"></div><div class="who" data-nt-lang></div><a href="#activity">Activity log</a><button type="button" id="meInstall" hidden>Install app on this device</button><a href="#staff" id="meStaff" hidden>Manage staff</a><a href="#senders" id="meSend" hidden>Sender names (SMS)</a><a href="#">All tools</a><button type="button" id="meOut">Sign out</button></div></div>
 </header>
 
 <main>
@@ -631,6 +632,10 @@ body.locked #inst { display: none; }
     <button type="button" class="btnp" id="iosOk">Got it</button>
   </div>
 </div>
+<!-- English or French (Phase 5): staff with a French phone or browser read it in French; the English · Français switch overrides it -->
+<script src="nt-i18n-fr.js"></script>
+<script src="nt-i18n.js"></script>
+<script>try { if (!localStorage.getItem('nt_lang') && /^fr\b/i.test(navigator.language || '')) NTI18N.set('fr', false); } catch (e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (() => {
