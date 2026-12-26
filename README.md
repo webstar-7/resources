@@ -1,19 +1,19 @@
 # NYANSATEK Resources
 
-One page for every NYANSATEK tool: https://webstar-7.github.io/resources/
+One page for every NYANSATEK tool: https://resources.nyansatek.systems/
 
 | Tab | Tool | Own site |
 |---|---|---|
-| Passport | Passport Photo Studio | https://webstar-7.github.io/passport/ |
-| Fullbody | Full-Body Photo Studio | https://webstar-7.github.io/fullbody/ |
-| Video Editor | NYANSATEK Video Studio | https://webstar-7.github.io/veditor/ |
-| Graphic Studio | Nyansatek Studio | https://webstar-7.github.io/studio/ |
-| Beat | Beat maker and Frequency Lab | https://webstar-7.github.io/beat/ |
-| PeopleDesk | HR management | https://webstar-7.github.io/hrsm/ |
+| Passport | Passport Photo Studio | https://passport.nyansatek.systems/ |
+| Fullbody | Full-Body Photo Studio | https://fullbody.nyansatek.systems/ |
+| Video Editor | NYANSATEK Video Studio | https://veditor.nyansatek.systems/ |
+| Graphic Studio | Nyansatek Studio | https://studio.nyansatek.systems/ |
+| Beat | Beat maker and Frequency Lab | https://beat.nyansatek.systems/ |
+| PeopleDesk | HR management | https://nyansatek.space/ |
 | POS (Training) | NYANSATEK POS | https://nyansatek.shop/ |
 | Restaurant (Training) | NYANSATEK Restaurant | https://nyansatek.rest/ |
 | School (Training) | NYANSATEK School | https://nyansatek.school/ |
-| Gold (Training) | NYANSATEK Gold | https://webstar-7.github.io/gold/ |
+| Gold (Training) | NYANSATEK Gold | https://nyansatek.gold/ |
 | Store (Live) | NYANSATEK Store | https://nyansatek.store/ |
 | Food (Live) | NYANSATEK Food | https://nyansatek.food/ |
 | Team Console (Team) | Store and Food operations | https://nyansatek.store/ops/ |

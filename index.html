@@ -473,17 +473,17 @@ body.locked #inst { display: none; }
 <script>
 (() => {
   'use strict';
-  // tab id (used in the address, e.g. #passport) → the tool's own site on this github.io account
+  // tab id (used in the address, e.g. #passport) → the tool's own site at <name>.nyansatek.systems
   const TOOLS = [
-    {id: 'passport', name: 'Passport', url: '../passport/', icon: '../passport/icon-192.png',
+    {id: 'passport', name: 'Passport', url: 'https://passport.nyansatek.systems/', icon: 'https://passport.nyansatek.systems/icon-192.png',
       blurb: 'Take, cut out, frame and print passport photos and batch sheets.'},
-    {id: 'fullbody', name: 'Fullbody', url: '../fullbody/', icon: '../fullbody/icon-192.png',
+    {id: 'fullbody', name: 'Fullbody', url: 'https://fullbody.nyansatek.systems/', icon: 'https://fullbody.nyansatek.systems/icon-192.png',
       blurb: 'Take whole-scene photos, swap the background environment, and print them.'},
-    {id: 'video-editor', name: 'Video Editor', url: '../veditor/', icon: '../veditor/icon-192.png',
+    {id: 'video-editor', name: 'Video Editor', url: 'https://veditor.nyansatek.systems/', icon: 'https://veditor.nyansatek.systems/icon-192.png',
       blurb: 'Trim and join clips, add text and music, export, and keep every finished video and project in a library.'},
-    {id: 'graphic-studio', name: 'Graphic Studio', url: '../studio/', icon: null,
+    {id: 'graphic-studio', name: 'Graphic Studio', url: 'https://studio.nyansatek.systems/', icon: null,
       blurb: 'Design mugs, T-shirts, flyers and certificates. Open PDFs and scans to edit their text.'},
-    {id: 'beat', name: 'Beat', url: '../beat/', icon: '../beat/icon-192.png',
+    {id: 'beat', name: 'Beat', url: 'https://beat.nyansatek.systems/', icon: 'https://beat.nyansatek.systems/icon-192.png',
       blurb: 'Make beats and export WAV, stems or MIDI for recording. Create any frequency for meditation, healing and focus, and learn how sound works.'},
     // business systems, here so staff can practise on them
     {id: 'pos', name: 'POS', url: 'https://nyansatek.shop/', icon: 'https://nyansatek.shop/icon-192.png', training: true,
@@ -494,7 +494,7 @@ body.locked #inst { display: none; }
       blurb: 'School management: register students, attendance, fees, results, gate pickups and messages to parents.'},
     {id: 'hrms', name: 'HRMS', url: 'https://nyansatek.space/', icon: 'https://nyansatek.space/icon-192.png', training: true,
       blurb: 'Staff records, attendance and gate scanning, leave, payroll and payslips, advances and loans, appraisals, recruitment and team calls.'},
-    {id: 'gold', name: 'Gold', url: '../gold/', icon: '../gold/icon-192.png', training: true,
+    {id: 'gold', name: 'Gold', url: 'https://nyansatek.gold/', icon: 'https://nyansatek.gold/icon-192.png', training: true,
       blurb: 'Gold dealership: karat charts and daily rates, dispatches, cash received and expenses.'},
     {id: 'accounts', name: 'Accounts', url: 'https://accounts.nyansatek.systems/', icon: 'https://accounts.nyansatek.systems/icon-192.png', training: true,
       blurb: 'Double-entry books: journal entries, general ledger, trial balance and financial statements.'},
